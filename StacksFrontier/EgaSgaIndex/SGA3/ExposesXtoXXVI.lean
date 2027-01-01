@@ -63,8 +63,7 @@ import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
 import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 import Mathlib.AlgebraicGeometry.Noetherian
 import Mathlib.AlgebraicGeometry.Normalization
-import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
-import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+import Mathlib.AlgebraicGeometry.OrderOfVanishing
 import Mathlib.AlgebraicGeometry.ResidueField
 import Mathlib.AlgebraicGeometry.Scheme
 import Mathlib.AlgebraicGeometry.Sites.BigZariski

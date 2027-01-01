@@ -1,8 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.SpecTotalFractionRing
 

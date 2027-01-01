@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing
 public import Mathlib.RingTheory.Localization.AsSubring
 public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import StacksFrontier.RingTheory.DiscreteValuationRing.TFAE

@@ -1,8 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing
 public import StacksFrontier.AlgebraicGeometry.Properties.Normal
 public import StacksFrontier.RingTheory.DiscreteValuationRing.TFAE
 

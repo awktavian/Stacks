@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing
 import StacksCore.Tactic.StacksAttribute
 
 /-!

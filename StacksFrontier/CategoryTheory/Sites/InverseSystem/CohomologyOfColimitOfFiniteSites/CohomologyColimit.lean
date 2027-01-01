@@ -8,7 +8,6 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.Limits
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Mathlib.CategoryTheory.Comma.Over.Basic
 public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
@@ -61,7 +60,8 @@ injective resolution of `F`, homology commuting with the exact colimits of `(Ove
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 
 universe v u w t s
 
@@ -1242,17 +1242,17 @@ private theorem systemColimitSheaf_cohomology_isZero_of_pointwise_injective
     fun U => { E | ∃ (i : D.I) (X : D.C i) (Ei : PreZeroHypercover.{max u v w} X)
       (h : (uC i).obj X = U), Finite Ei.I₀ ∧
         Ei.presieve₀ ∈ ((D.J i).toPrecoverage ⊓ Precoverage.finite (D.C i)) X ∧
-        E.val = h ▸ Ei.map (uC i) }
+        E.1 = h ▸ Ei.map (uC i) }
   have hProd : ∀ {U : C}
       (E : { E : PreZeroHypercover.{max u v w} U // E.sieve₀ ∈ K.toGrothendieck U }),
-      E ∈ Cov U → ∀ (n : ℕ) (a : Fin (n + 1) → E.val.I₀),
-        HasProduct (fun b ↦ Over.mk (E.val.f (a b))) := by
+      E ∈ Cov U → ∀ (n : ℕ) (a : Fin (n + 1) → E.1.I₀),
+        HasProduct (fun b ↦ Over.mk (E.1.f (a b))) := by
     intro U E hE
     obtain ⟨i, X, Ei, rfl, _, hEi, he⟩ := hE
-    have hmem : E.val.presieve₀ ∈ K ((uC i).obj X) := by
+    have hmem : E.1.presieve₀ ∈ K ((uC i).obj X) := by
       rw [he]
       exact mappedCovering_mem D uC K hK Ei hEi
-    exact preZeroHypercover_hasProducts K E.val hmem
+    exact preZeroHypercover_hasProducts K E.1 hmem
   have : HasExt.{max u v w} (Sheaf K.toGrothendieck (Ab.{max u v w})) :=
     hasExt_of_enoughInjectives _
   refine IsZero.of_iso ?_
@@ -1269,14 +1269,14 @@ private theorem systemColimitSheaf_cohomology_isZero_of_pointwise_injective
     obtain ⟨i, X, rfl, T, hT, hTf, rfl⟩ := (hK V S).mp hS
     let Ei : PreZeroHypercover.{max u v w} X := {
       I₀ := T.uncurry
-      X a := a.val.1
-      f a := a.val.2 }
+      X a := a.1.1
+      f a := a.1.2 }
     have he : Ei.presieve₀ = T := by
       funext Y f
       apply propext
       constructor
       · rintro ⟨a⟩
-        exact a.property
+        exact a.2
       · intro hf
         exact Presieve.ofArrows.mk (show Ei.I₀ from ⟨⟨Y, f⟩, hf⟩)
     let : Fintype Ei.I₀ := hTf.fintype
@@ -1464,6 +1464,63 @@ section ExactColimitHomology
 
 variable {J : Type*} [Category* J] {A : Type*} [Category* A] [Abelian A]
   [HasColimitsOfShape J A] [HasExactColimitsOfShape J A]
+
+/-- The colimit inclusions at an object `j : J`, assembled into a natural transformation
+`(evaluation J A).obj j ⟶ colim` of functors `(J ⥤ A) ⥤ A`. -/
+private def colimIota (j : J) : (evaluation J A).obj j ⟶ (colim : (J ⥤ A) ⥤ A) where
+  app X := colimit.ι X j
+  naturality _ _ _ := by simp
+
+/-- The short complex of functors `J ⥤ A` attached to a diagram `G : J ⥤ ShortComplex A`;
+its three terms are `G ⋙ π₁`, `G ⋙ π₂` and `G ⋙ π₃`. -/
+private abbrev diagramShortComplex (G : J ⥤ ShortComplex A) : ShortComplex (J ⥤ A) :=
+  (ShortComplex.FunctorEquivalence.inverse J A).obj G
+
+/-- Homology in the functor category `J ⥤ A` is computed pointwise: the homology of
+`diagramShortComplex G` is the diagram of the homologies of the `G.obj j`. -/
+private def homologyDiagramIso (G : J ⥤ ShortComplex A) :
+    G ⋙ ShortComplex.homologyFunctor A ≅ (diagramShortComplex G).homology :=
+  NatIso.ofComponents
+    (fun j => (diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j)) (by
+      intro j j' f
+      have h := ShortComplex.homologyMap_mapNatTrans (diagramShortComplex G)
+        ((evaluation J A).map f)
+      have h2 : ((diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j)).hom ≫
+          (diagramShortComplex G).homology.map f =
+            ShortComplex.homologyMap ((diagramShortComplex G).mapNatTrans
+              ((evaluation J A).map f)) ≫
+              ((diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j')).hom := by
+        rw [h]; simp
+      exact h2.symm)
+
+/-- The comparison isomorphism between the colimit of the homologies of a diagram of short
+complexes and the homology of the degreewise colimit, available because `colim : (J ⥤ A) ⥤ A`
+is exact and hence preserves homology. -/
+private def colimitHomologyIso (G : J ⥤ ShortComplex A) :
+    colimit (G ⋙ ShortComplex.homologyFunctor A) ≅
+      ((diagramShortComplex G).map (colim : (J ⥤ A) ⥤ A)).homology :=
+  (colim : (J ⥤ A) ⥤ A).mapIso (homologyDiagramIso G) ≪≫
+    ((diagramShortComplex G).mapHomologyIso colim).symm
+
+/-- **Homology of short complexes commutes with exact colimits.** If colimits of shape `J` in
+the abelian category `A` are exact, then `ShortComplex.homologyFunctor A` preserves them. -/
+instance preservesColimitsOfShape_shortComplex_homologyFunctor :
+    PreservesColimitsOfShape J (ShortComplex.homologyFunctor A) where
+  preservesColimit {G} :=
+    preservesColimit_of_preserves_colimit_cocone (ShortComplex.isColimitColimitCocone G)
+      (IsColimit.ofIsoColimit (colimit.isColimit (G ⋙ ShortComplex.homologyFunctor A))
+        (Cocone.ext (colimitHomologyIso G) (fun j => by
+          have h := ShortComplex.homologyMap_mapNatTrans (diagramShortComplex G) (colimIota j)
+          have h2 : colimit.ι (G ⋙ ShortComplex.homologyFunctor A) j ≫
+              (colimitHomologyIso G).hom =
+                ShortComplex.homologyMap
+                  ((diagramShortComplex G).mapNatTrans (colimIota j)) := by
+            rw [h]
+            simp only [colimitHomologyIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+            rw [colimit.ι_map_assoc]
+            simp only [homologyDiagramIso, colimIota]
+            rfl
+          exact h2)))
 
 /-- **Homology commutes with exact colimits.** If a cocone over a diagram of homological
 complexes is a colimit cocone in every degree, and colimits of that shape are exact, then its
@@ -2478,7 +2535,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2510,7 +2568,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2572,7 +2631,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2609,7 +2669,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2654,7 +2715,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2699,7 +2761,8 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
+  CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
