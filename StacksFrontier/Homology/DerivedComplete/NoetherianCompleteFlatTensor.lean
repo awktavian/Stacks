@@ -144,7 +144,7 @@ private theorem isIso_difference_of_uniform_proZero
     | succ k ih =>
       rw [pow_succ, End.mul_def, Category.assoc, ih, ← Category.assoc,
         show t ≫ Pi.π X (n + k) = Pi.π X (n + k + 1) ≫
-          F.map (homOfLE (Nat.le_succ (n + k))).op from Pi.lift_π _ _,
+          F.map (homOfLE (Nat.le_succ (n + k))).op from Pi.lift_comp_π _ _,
         Category.assoc, ← F.map_comp]
       rfl
   have hz : t ^ c = 0 := by
@@ -160,7 +160,7 @@ private theorem isIso_difference_of_uniform_proZero
     intro n
     show _ = (𝟙 _ - End.asHom t) ≫ Pi.π X n
     rw [Preadditive.sub_comp, Category.id_comp]
-    simp only [t, Pi.lift_π]
+    simp only [t, Pi.lift_comp_π]
   rwa [hd]
 
 private def adicCompletionCone {A : Type u} [CommRing A]

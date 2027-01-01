@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
+public import Mathlib.CategoryTheory.GuitartExact.KanExtension
 public import StacksFrontier.Algebra.Homology.DerivedCategory.UnboundedComplexes
 public import StacksFrontier.Homology.ExtendScalars.Flat
 public import StacksFrontier.Homology.HomologyColimit

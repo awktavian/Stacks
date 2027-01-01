@@ -143,7 +143,7 @@ public theorem shiftSubMul_isIso_of_pow_smul_id_eq_zero {A : Type u} [CommRing A
     apply Limits.limit.hom_ext
     intro j
     have h1 : (1 : End (∏ᶜ fun _ : ℕ => K)) = 𝟙 _ := rfl
-    rw [shiftSubMul, Pi.lift_π, Preadditive.sub_comp, h1, Category.id_comp, hSpi]
+    rw [shiftSubMul, Pi.lift_comp_π, Preadditive.sub_comp, h1, Category.id_comp, hSpi]
   have hunit : IsUnit ((1 : End (∏ᶜ fun _ : ℕ => K)) - S) :=
     (show IsNilpotent S from ⟨e, hSe⟩).isUnit_one_sub
   rw [← hsplit] at hunit
@@ -188,7 +188,7 @@ public theorem oneSubSmulShift_eq_shiftSubMul {A : Type u} [CommRing A]
     oneSubSmulShift K f = shiftSubMul K f := by
   apply Pi.hom_ext
   intro n
-  rw [oneSubSmulShift_π, shiftSubMul, Pi.lift_π]
+  rw [oneSubSmulShift_π, shiftSubMul, Pi.lift_comp_π]
 
 private theorem isDerivedComplete_of_milnor {A : Type u} [CommRing A]
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{max u v} A))]
@@ -230,10 +230,10 @@ private theorem isDerivedComplete_of_milnor {A : Type u} [CommRing A]
             (shiftFunctor _ (1 : ℤ)).map (shiftSubMul K f) ≫ pc := by
           apply Pi.hom_ext
           intro m
-          rw [Category.assoc, shiftSubMul, Pi.lift_π, Preadditive.comp_sub,
+          rw [Category.assoc, shiftSubMul, Pi.lift_comp_π, Preadditive.comp_sub,
             Linear.comp_smul, piComparison_comp_π, piComparison_comp_π,
             Category.assoc, piComparison_comp_π, shiftSubMul, ← Functor.map_comp,
-            Pi.lift_π, Functor.map_sub, Functor.Linear.map_smul]
+            Pi.lift_comp_π, Functor.map_sub, Functor.Linear.map_smul]
         have hshift' : shiftSubMul ((shiftFunctor _ (1 : ℤ)).obj K) f ≫ inv pc =
             inv pc ≫ (shiftFunctor _ (1 : ℤ)).map (shiftSubMul K f) := by
           rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp]

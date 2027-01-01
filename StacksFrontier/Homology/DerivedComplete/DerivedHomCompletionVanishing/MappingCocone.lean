@@ -74,7 +74,7 @@ private theorem constantProductDifferenceDerived_square
         f • Pi.π (fun _ : ℕ => DerivedCategory.Q.obj I) (index + 1)) := by
   apply Pi.hom_ext
   intro index
-  simp only [Category.assoc, Pi.lift_π, constantProductDerivedIso_π]
+  simp only [Category.assoc, Pi.lift_comp_π, constantProductDerivedIso_π]
   rw [← Functor.map_comp, constantProductDifferenceComplex_π,
     Functor.map_sub, Functor.map_smul]
   rw [Preadditive.comp_sub, Linear.comp_smul]

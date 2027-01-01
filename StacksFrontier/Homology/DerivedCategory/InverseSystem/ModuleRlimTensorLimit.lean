@@ -215,7 +215,7 @@ public theorem isDerivedLimit_map_of_iso
       Pi.π _ (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op) ≫ p n =
       p n - p (n + 1) ≫ U.map (F.map (homOfLE (Nat.le_succ n)).op) := by
     dsimp only [p]
-    rw [← U.map_comp, Pi.lift_π, U.map_sub, U.map_comp]
+    rw [← U.map_comp, Pi.lift_comp_π, U.map_sub, U.map_comp]
   show U.map _ ≫ (p n ≫ e.hom.app ⟨n⟩) = _
   rw [← Category.assoc, hd, Preadditive.sub_comp, Category.assoc]
   have hn := e.hom.naturality (homOfLE (Nat.le_succ n)).op
