@@ -643,6 +643,8 @@ on `c`, using that quasi-regularity descends to `R/(f_1)` and `M/f_1M`, gives th
 elements. Nonvanishing of `M/JM` is Nakayama, the sequence lying in `𝔪`. Without Noetherianity
 the implication fails: there are non-Noetherian local rings in which a sequence generating the
 maximal ideal is quasi-regular but not regular.
+`RingTheory.Sequence.exists_isLocalRing_isQuasiRegular_not_isWeaklyRegular` is such a ring, with a
+sequence of length one.
 
 ## Main results
 
