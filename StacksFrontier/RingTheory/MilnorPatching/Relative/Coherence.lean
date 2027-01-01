@@ -28,33 +28,50 @@ open ModuleGlueing
 
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 3000
-
-/-- Transport the tensor law through an equality of gluing isomorphisms. -/
-private lemma extensionIso_one_tmul_of_eq
-    {R : Type uR} {S : Type uS} {T : Type uT} {U : Type uU}
-    [CommRing R] [CommRing S] [CommRing T] [CommRing U]
-    (f : R →+* S) (g : R →+* T) (h : S →+* U) (i : T →+* U)
-    (comm : h.comp f = i.comp g)
-    (M : ModuleCat.{max w uS uT uU} R) (m : M)
-    (e : (ModuleCat.extendScalars h).obj ((ModuleCat.extendScalars f).obj M) ≅
-      (ModuleCat.extendScalars i).obj ((ModuleCat.extendScalars g).obj M))
-    (he : e = ((extensionOfScalarsToPullback f g h i comm).obj M).iso) :
-    e.hom ((1 : U) ⊗ₜ[S,h] ((1 : S) ⊗ₜ[R,f] m)) =
-      (1 : U) ⊗ₜ[T,i] ((1 : T) ⊗ₜ[R,g] m) := by
-  subst e
-  exact extension_iso_one_tmul f g h i comm M m
+set_option profiler true
 
 variable {A : Type uA} {A' : Type uA'} {B : Type uB} {D' : Type uD'}
     [CommRing A] [CommRing A'] [CommRing B] [CommRing D']
 variable {toBase : B →+* A} {surjection : A' →+* A} {I : Ideal A'}
+
+private lemma extensionOfScalarsToTensorProductPullback_iso_one_tmul_of_eq
+    {B' : Type uR} {B : Type uB} {A' : Type uA'} {A : Type uA} {D' : Type uD'}
+    [CommRing B'] [CommRing B] [CommRing A'] [CommRing A]
+    [CommRing D'] [Algebra B' B] [Algebra B' A'] [Algebra B' A] [Algebra B' D']
+    (BtoA : B →ₐ[B'] A) (A'toA : A' →ₐ[B'] A)
+    {f₂ : D' →+* TensorProduct B' D' B} {g₂ : D' →+* TensorProduct B' D' A'}
+    {h₂ : TensorProduct B' D' B →+* TensorProduct B' D' A}
+    {i₂ : TensorProduct B' D' A' →+* TensorProduct B' D' A}
+    (hf : Algebra.TensorProduct.includeLeftRingHom = f₂)
+    (hg : Algebra.TensorProduct.includeLeftRingHom = g₂)
+    (hh : (Algebra.TensorProduct.map (AlgHom.id B' D') BtoA).toRingHom = h₂)
+    (hi : (Algebra.TensorProduct.map (AlgHom.id B' D') A'toA).toRingHom = i₂)
+    (L : ModuleCat.{max v uD' uB uA' uA} D') (l : L)
+    (x : (ModuleCat.extendScalars (Algebra.TensorProduct.map (AlgHom.id B' D') BtoA).toRingHom).obj
+      ((ModuleCat.extendScalars (Algebra.TensorProduct.includeLeftRingHom
+        (R := B') (A := D') (B := B))).obj L))
+    (y : (ModuleCat.extendScalars (Algebra.TensorProduct.map (AlgHom.id B' D') A'toA).toRingHom).obj
+      ((ModuleCat.extendScalars (Algebra.TensorProduct.includeLeftRingHom
+        (R := B') (A := D') (B := A'))).obj L))
+    (hx : HEq x ((1 : TensorProduct B' D' A) ⊗ₜ[TensorProduct B' D' B, h₂]
+      ((1 : TensorProduct B' D' B) ⊗ₜ[D', f₂] l)))
+    (hy : HEq y ((1 : TensorProduct B' D' A) ⊗ₜ[TensorProduct B' D' A', i₂]
+      ((1 : TensorProduct B' D' A') ⊗ₜ[D', g₂] l))) :
+    ((extensionOfScalarsToTensorProductPullback.{uR, uB, uA', uA, uD', v} BtoA A'toA).obj
+        L).iso.hom x = y := by
+  subst hf
+  subst hg
+  subst hh
+  subst hi
+  cases hx
+  cases hy
+  exact extension_iso_one_tmul.{_, _, _, _, v} _ _ _ _ _ L l
 
 namespace RelativeModuleFibreProductSituation
 
 variable {base : RingFibreProduct.Situation toBase surjection I}
     (s : RelativeModuleFibreProductSituation (D' := D') base)
 
-set_option maxHeartbeats 8000000 in
--- unifying the gluing isomorphism with `extensionIso_one_tmul_of_eq` and the closing `rfl` is slow
 /-- The gluing isomorphism of scalar extension preserves tensors of `1`. -/
 public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
     (L : ModuleCat.{max v uA uA' uB uD'} D') (l : L) :
@@ -68,17 +85,26 @@ public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
           A)).obj L).iso.hom
       ((1 : s.C) ⊗ₜ[s.D,s.DtoC] ((1 : s.D) ⊗ₜ[D',s.toD] l)) =
       (1 : s.C) ⊗ₜ[s.C',s.C'toC] ((1 : s.C') ⊗ₜ[D',s.toC'] l) := by
-  let : Algebra base.fibreProduct D' := s.toD'.toAlgebra
-  let : Algebra base.fibreProduct B := (toB (base := base)).toAlgebra
-  let : Algebra base.fibreProduct A' := (toA' (base := base)).toAlgebra
-  let : Algebra base.fibreProduct A := (toA (base := base)).toAlgebra
-  exact extensionIso_one_tmul_of_eq.{_, _, _, _, v}
-      s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm L l
-      ((extensionOfScalarsToTensorProductPullback.{_, _, _, _, _, v} (D' := D')
-        ({ toBase with commutes' := fun _ => rfl } : B →ₐ[base.fibreProduct] A)
-        ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct]
-          A)).obj L).iso
-      rfl
+  intro _ _ _ _
+  refine extensionOfScalarsToTensorProductPullback_iso_one_tmul_of_eq.{_, _, _, _, _, v}
+    ({ toBase with commutes' := fun _ => rfl } : B →ₐ[base.fibreProduct] A)
+    ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct] A)
+    (f₂ := s.toD) (g₂ := s.toC') (h₂ := s.DtoC) (i₂ := s.C'toC)
+    ?_ ?_ ?_ ?_ L l _ _ HEq.rfl HEq.rfl
+  · ext d
+    simp [toD]
+  · ext d
+    simp [toC']
+  · ext x
+    induction x using TensorProduct.induction_on with
+    | zero => simp
+    | tmul d b => simp [DtoC]
+    | add x y hx hy => simp [hx, hy]
+  · ext x
+    induction x using TensorProduct.induction_on with
+    | zero => simp
+    | tmul d a' => simp [C'toC]
+    | add x y hx hy => simp [hx, hy]
 
 set_option maxHeartbeats 1000000 in
 -- was section-wide; the statement elaborates tensor base change over `base.fibreProduct`
