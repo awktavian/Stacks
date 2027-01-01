@@ -46,8 +46,9 @@ height:
 
 The results assume a Noetherian ring, since the height computation for a polynomial extension,
 `Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown`, assumes the larger ring is Noetherian.
-The identity `height (q · R[X]) = height q` holds for an arbitrary commutative ring, by the special
-chain theorem, but is not proved here.
+The identity `height (q · R[X]) = height q` fails over a general commutative ring: only
+`height q ≤ height (q · R[X])` survives (`Stacks.PolynomialHeight.height_le_height_map_C`), and
+`Stacks.PolynomialHeight.exists_height_map_C_ne` has heights `1` and `2`.
 
 The hypothesis is stated on the chart ring `A₍f₎` in `height_eq_height_under_away`, and
 `isNoetherianRing_away_of_mem_degree_one` derives it from `IsNoetherianRing A`: by
