@@ -31883,6 +31883,7 @@ public import StacksFrontier.AlgebraicGeometry.SheafifyMono.RestrictScalars
 public import StacksFrontier.AlgebraicGeometry.SheafifyMono.TotalQuotient
 public import StacksFrontier.AlgebraicGeometry.SheafifyStalk.Basic
 public import StacksFrontier.AlgebraicGeometry.SheafifyStalk.StalkMap
+public import StacksFrontier.AlgebraicGeometry.ShearHodgeGhostCompass
 public import StacksFrontier.AlgebraicGeometry.Sheaves.SectionsWithSupport.QuasiCompactOpenIdealSheaf
 public import StacksFrontier.AlgebraicGeometry.SigmaPoints
 public import StacksFrontier.AlgebraicGeometry.SigmaSpecNaturality
