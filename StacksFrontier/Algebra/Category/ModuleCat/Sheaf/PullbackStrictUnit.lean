@@ -21,7 +21,10 @@ two as an **open dedup**:
   relating the localized and the strict spellings of the tensor product of Tag 01CA.
 
 This file closes the **unit** half of that dedup: the two unit morphisms agree. Nothing here
-compares the two tensorators, which remains open.
+compares the two tensorators; that half is proved in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackStrictTensorator`, by
+`Stacks.PullbackStrictTensorator.delta_pullbackStrictMonoidal_eq` and
+`Stacks.PullbackStrictTensorator.mu_pullbackStrictMonoidal_eq`.
 
 The point is that both unit morphisms are adjoint transposes of the *same* presheaf-level datum,
 so no tensorator and no section of a sheafification has to be computed. Writing `L` for

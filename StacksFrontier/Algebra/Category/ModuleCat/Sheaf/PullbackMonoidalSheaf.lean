@@ -65,8 +65,11 @@ tensorator to a composite whose only non-formal ingredient is
 `Stacks.PullbackTensor.pullbackTensorIso`, the **presheaf**-level 01CD comparison. They do **not**
 identify it with `Stacks.RingedSpace.comparison`, the sheaf-level comparison that carries
 `@[stacks 01CD]`. That identification is a separate statement and is not proved here: it is the
-sheaf-level analogue of `Stacks.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison`, and
-proving it would need the action on local sections of
+sheaf-level analogue of `Stacks.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison`. For
+`Stacks.PullbackGradedAlgebra.pullbackStrictMonoidal`, the transport of this structure to the
+strict tensor product, it is proved downstream as
+`Stacks.PullbackStrictTensorator.delta_pullbackStrictMonoidal_eq`. Proving it here
+would need the action on local sections of
 `CategoryTheory.Localization.Monoidal.μ` and of `Stacks.SheafOfModules.tensorObjIso`, neither of
 which is available — the localized monoidal structure has no sectionwise formulas, as the
 implementation notes of `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.Monoidal` record. So the

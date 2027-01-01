@@ -25,9 +25,10 @@ Stacks 01CD, and the two steps that
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackTensorComparison` lists as missing for
 Tag 01CD itself.  Combined with Tag 0GMW and with Mathlib's comparison of the sheaf-level and
 presheaf-level pullbacks, it yields `pullbackTensorSheafObjIso`,
-`f^*(A ⊗_{𝒪_Y} B) ≅ f^*A ⊗_{𝒪_X} f^*B` for a morphism of ringed spaces.  **Tag 01CD is still
-not proved**: that isomorphism is not yet identified with the canonical comparison morphism.
-See the final section of this docstring for exactly what is owed.
+`f^*(A ⊗_{𝒪_Y} B) ≅ f^*A ⊗_{𝒪_X} f^*B` for a morphism of ringed spaces.  **This file alone does
+not prove Tag 01CD**: the identification of that isomorphism with the canonical comparison morphism
+is `Stacks.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison`, proved downstream.
+See the final section of this docstring for where each part sits.
 
 The proof uses the concrete model of the pullback built in
 `StacksFrontier.Algebra.Category.ModuleCat.Presheaf.PullbackColimit`,
@@ -80,7 +81,7 @@ and treats its two factors separately.
   and for Mathlib's `PresheafOfModules.pullback`.
 * `Stacks.PullbackTensor.pullbackTensorSheafObjIso`: **the pullback of sheaves of modules on a
   ringed space commutes with the tensor product**, `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B`.  This has the
-  type of Stacks 01CD but is not yet known to be the canonical comparison; see below.
+  type of Stacks 01CD; that it is the canonical comparison is proved downstream, see below.
 * `Stacks.PullbackTensor.sheafificationTensorObjIso`: Tag 0GMW on a ringed space, obtained from
   `PresheafOfModules.sheafificationTensorIso` by transporting along
   `Stacks.PullbackTensor.moduleSheafification_id_eq`.
@@ -164,7 +165,7 @@ there.  `CommRingCat` rather than `RingCat` is forced by `ModuleCat.extendScalar
 extension-of-scalars section is stated for an arbitrary `C : Type u₁` with `[Category.{v₁} C]`,
 since no colimit is involved there.
 
-## What remains for Tag 01CD
+## Where Tag 01CD is completed
 
 Tag 01CD is invertibility of `Stacks.RingedSpace.comparison`:
 `f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B` for a morphism of ringed spaces, whose construction,
